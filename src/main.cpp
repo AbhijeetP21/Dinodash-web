@@ -21,7 +21,7 @@ struct AnimData {
 };
 
 // ----------------------------------------------------------------------------------
-// GLOBAL VARIABLES (Required for Web Loop)
+// GLOBAL VARIABLES
 // ----------------------------------------------------------------------------------
 const int windowWidth = 1280;
 const int windowHeight = 720;
@@ -124,7 +124,6 @@ AnimData updateAnimData(AnimData data, float dT, int maxFrame) {
 }
 
 void UnlockAchievement(const char* achievementName) {
-    // In web, printf goes to the console (F12)
     printf("Achievement Unlocked: %s\n", achievementName);
 }
 
@@ -149,7 +148,7 @@ void ResetGame() {
         Laevas[i].frame = 0.0;
         Laevas[i].runntingTime = 0.0;
         Laevas[i].updateTime = 0.2;
-        LaevaDist += 1000; // Adjusted distance for better gameplay
+        LaevaDist += 1000;
     }
 
     // Reset Melons
@@ -159,7 +158,7 @@ void ResetGame() {
 }
 
 // ----------------------------------------------------------------------------------
-// MAIN LOOP FUNCTION (Run 60 times/sec)
+// MAIN LOOP FUNCTION
 // ----------------------------------------------------------------------------------
 void UpdateDrawFrame() {
     float dt = GetFrameTime();
@@ -172,7 +171,7 @@ void UpdateDrawFrame() {
     }
 
     if (isNight) {
-        moonPosition.x -= 6 * dt; // Slowed down moon
+        moonPosition.x -= 6 * dt; 
         if (moonPosition.x < -100) moonPosition.x = windowWidth + 100;
     }
 
@@ -248,15 +247,16 @@ void UpdateDrawFrame() {
         for (int i = 0; i < NumOfLaevas; i++) Laevas[i] = updateAnimData(Laevas[i], dt, 3);
         
         // --- MOVEMENT & COLLISION ---
-        // Laevas
+        
+        // Laevas Movement
         for (int i = 0; i < NumOfLaevas; i++) {
             if (Laevas[i].pos.x <= -Laevas[i].rec.width) {
                  Laevas[i].pos.x = windowWidth + GetRandomValue(100, 500);
             } else {
                 Laevas[i].pos.x -= ObjectSpeed * dt;
             }
-
-            // Collision
+            
+            // Collision Laeva
             Rectangle laevaRec = { Laevas[i].pos.x + 30, Laevas[i].pos.y + 30, Laevas[i].rec.width - 60, Laevas[i].rec.height - 60 };
             Rectangle dinoRec = { dinoData.pos.x + 30, dinoData.pos.y + 30, dinoData.rec.width - 60, dinoData.rec.height - 60 };
             
@@ -265,12 +265,78 @@ void UpdateDrawFrame() {
                 PlaySound(kill);
             }
         }
+
+        // Melons Movement & Collision
+        for (int i = 0; i < NumOfMelon; i++) {
+            if (Melons[i].pos.x <= 0) {
+                Melons[i].pos.x = windowWidth + GetRandomValue(2000, 20000);
+            } else {
+                Melons[i].pos.x -= ObjectSpeed * dt;
+            }
+            
+            Rectangle melonRec = { Melons[i].pos.x + 5, Melons[i].pos.y + 5, Melons[i].rec.width - 10, Melons[i].rec.height - 10 };
+            Rectangle dinoRec = { dinoData.pos.x + 30, dinoData.pos.y + 30, dinoData.rec.width - 60, dinoData.rec.height - 60 };
+
+            if (CheckCollisionRecs(melonRec, dinoRec)) {
+                PlaySound(melonPickUp);
+                pointNum += 10;
+                Melons[i].pos.x = windowWidth + GetRandomValue(2000, 20000);
+            }
+        }
+
+        // Shields Movement & Collision
+        for (int i = 0; i < NumOfShields; i++) {
+            if (Shields[i].pos.x <= 0) {
+                Shields[i].pos.x = windowWidth + GetRandomValue(2500, 10000);
+                Shields[i].pos.y = (windowHeight - GetRandomValue(150, 300)) - shieldTexture.height;
+            } else {
+                Shields[i].pos.x -= ObjectSpeed * dt;
+            }
+            
+            Rectangle shieldRec = { Shields[i].pos.x + 5, Shields[i].pos.y + 5, Shields[i].rec.width - 10, Shields[i].rec.height - 10 };
+            Rectangle dinoRec = { dinoData.pos.x + 30, dinoData.pos.y + 30, dinoData.rec.width - 60, dinoData.rec.height - 60 };
+
+            if (CheckCollisionRecs(shieldRec, dinoRec)) {
+                ShieldActive = true;
+                ShieldDuration = 3.0f;
+                PlaySound(shieldpickup);
+                Shields[i].pos.x = windowWidth + GetRandomValue(2500, 10000);
+                Shields[i].pos.y = (windowHeight - GetRandomValue(150, 300)) - shieldTexture.height;
+            }
+        }
         
         // Backgrounds (Parallax)
+        // Mountain
         if (mountainData.pos.x <= -mountain.width) mountainData.pos.x = mountain.width;
         else mountainData.pos.x -= mountainSpeed * dt;
-        
-        // (Similar logic for other backgrounds omitted for brevity but assumed working from your original logic)
+
+        // Clouds
+        for (int i = 0; i < numClouds; i++) {
+            if (cloudsData[i].pos.x <= -clouds.width) {
+                cloudsData[i].pos.x = windowWidth + GetRandomValue(0, 100);
+                cloudsData[i].pos.y = GetRandomValue(50, 150);
+            } else {
+                cloudsData[i].pos.x -= cloudsSpeed * dt;
+            }
+        }
+
+        // Distant Mountain
+        if (distantMountainData.pos.x <= -distantMountain.width) {
+            distantMountainData.pos.x = windowWidth + GetRandomValue(0, 450);
+        } else {
+            distantMountainData.pos.x -= distantMountainSpeed * dt;
+        }
+
+        // Birds
+        if (birdsData.pos.x <= -200) birdsData.pos.x = 10000;
+        else birdsData.pos.x -= birdsSpeed * dt;
+
+        // Trees
+        if (treesFrontData.pos.x <= -treesFront.width) treesFrontData.pos.x = treesFront.width;
+        else treesFrontData.pos.x -= ObjectSpeed * dt;
+
+        if (treesBackData.pos.x <= -treesBack.width) treesBackData.pos.x = treesBack.width;
+        else treesBackData.pos.x -= treesBackSpeed * dt;
     }
 
     // --- DRAW ---
@@ -279,8 +345,20 @@ void UpdateDrawFrame() {
 
     if (Menu) {
         DrawText("Welcome to the Story of Glino the Dino!", 100, 100, 40, BLACK);
+        DrawText("It wasn't asteroids that killed the Dinos...", 100, 150, 40, BLACK);
+        DrawText("It was an axe called Laeva!", 100, 200, 40, RED);
+        DrawText("Help Glino avoid certain DEATH!", 100, 250, 40, BLACK);
+        DrawTextureRec(Dino, dinoData.rec, dinoData.pos, WHITE);
+        
+        DrawText("CONTROLS", 850, 450, 40, RED);
+        DrawText(">>SPACE<< TO JUMP", 800, 500, 20, BLUE);
+        DrawText(">>S<< TO DUCK", 800, 550, 20, BLUE);
         DrawText("ENTER TO START", 100, 400, 60, RED);
-        // ... (Keep your menu drawing code here)
+
+        int achievementY = 500;
+        if (achievementsUnlocked[0]) { DrawText("Achievement: First 50 Points!", 50, achievementY, 20, GOLD); achievementY += 30; }
+        if (achievementsUnlocked[1]) { DrawText("Achievement: Scored 100 Points!", 100, achievementY, 20, GOLD); achievementY += 30; }
+        if (achievementsUnlocked[2]) { DrawText("Achievement: Survived 5 Minutes!", 400, achievementY, 20, GOLD); achievementY += 30; }
     } 
     else if (LaevaCollisions) {
         DrawText("Game Over :(", windowWidth/2 - 200, 200, 60, RED);
@@ -289,7 +367,7 @@ void UpdateDrawFrame() {
         DrawText("ENTER TO RESTART", windowWidth/2 - 200, 300, 60, RED);
     } 
     else {
-        // Draw Game
+        // Draw Game Background
         if (isNight) {
             DrawTexture(nightBackground, 0, 0, WHITE);
             DrawTextureEx(moonTexture, moonPosition, 0.0f, 0.05f, WHITE);
@@ -298,14 +376,25 @@ void UpdateDrawFrame() {
             DrawTextureEx(sunTexture, sunPosition, 0.0f, 0.5f, WHITE);
         }
         
+        // Draw Parallax Elements
+        DrawLine(0, (windowHeight - 350) + dinoData.rec.height, windowWidth, (windowHeight - 350) + dinoData.rec.height, BLACK);
         DrawTextureRec(mountain, mountainData.rec, mountainData.pos, WHITE);
+        for (int i = 0; i < numClouds; i++) DrawTextureRec(clouds, cloudsData[i].rec, cloudsData[i].pos, WHITE);
+        DrawTextureRec(distantMountain, distantMountainData.rec, distantMountainData.pos, WHITE);
+        DrawTextureRec(birds, birdsData.rec, birdsData.pos, WHITE);
+        DrawTextureRec(treesBack, treesBackData.rec, treesBackData.pos, WHITE);
+        DrawTextureRec(treesFront, treesFrontData.rec, treesFrontData.pos, WHITE);
+        DrawLine(0, (windowHeight - 250) + dinoData.rec.height, windowWidth, (windowHeight - 250) + dinoData.rec.height, BLACK);
+
+        // Draw Entities
         DrawTextureRec(Dino, dinoData.rec, dinoData.pos, WHITE);
-        
         for(int i=0; i<NumOfLaevas; i++) DrawTextureRec(Laeva, Laevas[i].rec, Laevas[i].pos, WHITE);
-        
+        for(int i=0; i<NumOfMelon; i++) DrawTextureRec(melon, Melons[i].rec, Melons[i].pos, WHITE);
+        for(int i=0; i<NumOfShields; i++) DrawTextureRec(shieldTexture, Shields[i].rec, Shields[i].pos, WHITE);
+
+        // UI
         std::string scoreStr = "Score: " + std::to_string(pointNum);
         DrawText(scoreStr.c_str(), 20, 20, 30, RED);
-        
         if(ShieldActive) DrawText("SHIELD ACTIVE!", 20, 60, 20, BLUE);
     }
     EndDrawing();
@@ -318,8 +407,8 @@ int main() {
     InitWindow(windowWidth, windowHeight, "Dinodash");
     InitAudioDevice();
 
-    // Load ALL Textures and Sounds here
-    // NOTE: Paths must match where you put them in the assets folder!
+    // 1. Load Textures (Check F12 Console if these fail!)
+    // If "resources/assets/..." fails, try removing "resources/"
     mountain = LoadTexture("resources/assets/textures/mountain.png");
     clouds = LoadTexture("resources/assets/textures/cloud.png");
     distantMountain = LoadTexture("resources/assets/textures/distant_mountain.png");
@@ -343,19 +432,70 @@ int main() {
     PixelKing = LoadMusicStream("resources/assets/Sounds/Pixel Kings.mp3");
     PlayMusicStream(PixelKing);
 
-    // Initialize Animation Data (Same logic as your original main)
+    // 2. INITIALIZE ANIMATION DATA (THIS WAS MISSING!)
+    
+    // Mountain
     mountainData.rec = {0, 0, (float)mountain.width, (float)mountain.height};
+    mountainData.pos = {0, 0};
+    mountainData.frame = 0; mountainData.runntingTime = 0; mountainData.updateTime = 0;
+
+    // Clouds (The loop you missed!)
+    for (int i = 0; i < numClouds; i++) {
+        cloudsData[i].rec = {0, 0, (float)clouds.width, (float)clouds.height};
+        cloudsData[i].pos.x = windowWidth + GetRandomValue(200 * i, 400 * i);
+        cloudsData[i].pos.y = GetRandomValue(50, 150);
+        cloudsData[i].frame = 0; cloudsData[i].runntingTime = 0; cloudsData[i].updateTime = 0;
+    }
+
+    // Distant Mountain
+    distantMountainData.rec = {0, 0, (float)distantMountain.width, (float)distantMountain.height};
+    distantMountainData.pos = {0, (float)windowHeight - 700};
+    distantMountainData.frame = 0; distantMountainData.runntingTime = 0; distantMountainData.updateTime = 0;
+
+    // Birds
+    birdsData.rec = {0, 0, (float)birds.width, (float)birds.height};
+    birdsData.pos = {0, 0};
+    birdsData.frame = 0; birdsData.runntingTime = 0; birdsData.updateTime = 0;
+
+    // Trees
+    treesBackData.rec = {0, 0, (float)treesBack.width, (float)treesBack.height};
+    treesBackData.pos = {(float)treesBack.width, 0};
+    treesBackData.frame = 0; treesBackData.runntingTime = 0; treesBackData.updateTime = 0;
+
+    treesFrontData.rec = {0, 0, (float)treesFront.width, (float)treesFront.height};
+    treesFrontData.pos = {(float)treesFront.width, 0};
+    treesFrontData.frame = 0; treesFrontData.runntingTime = 0; treesFrontData.updateTime = 0;
+
+    // Dino
     dinoData.rec = {0, 0, (float)Dino.width/4, (float)Dino.height};
     dinoData.pos = {(float)windowWidth/3 - dinoData.rec.width/2, (float)(windowHeight - 80) - dinoData.rec.height};
     dinoData.updateTime = 0.1f;
 
-    // Initialize Laevas (simplified loop for brevity)
+    // Laevas
     int LaevaDist = 100;
     for (int i = 0; i < NumOfLaevas; i++) {
         Laevas[i].rec = {0, 0, (float)Laeva.width/4, (float)Laeva.height};
         Laevas[i].pos = {(float)windowWidth + LaevaDist, (float)(windowHeight - 100) - Laeva.height};
         Laevas[i].updateTime = 0.2f;
-        LaevaDist += 1000;
+        LaevaDist += 10000;
+    }
+
+    // Melons (The loop you missed!)
+    int MelonDist = 1000;
+    for (int i = 0; i < NumOfMelon; i++) {
+        Melons[i].rec = {0, 0, (float)melon.width, (float)melon.height};
+        Melons[i].pos.x = windowWidth + MelonDist;
+        Melons[i].pos.y = (windowHeight - 200) - melon.height;
+        Melons[i].frame = 0; Melons[i].runntingTime = 0; Melons[i].updateTime = 0.2f;
+        MelonDist += 2000;
+    }
+
+    // Shields (The loop you missed!)
+    for (int i = 0; i < NumOfShields; i++) {
+        Shields[i].rec = {0, 0, (float)shieldTexture.width, (float)shieldTexture.height};
+        Shields[i].pos.x = windowWidth + GetRandomValue(2500, 10000);
+        Shields[i].pos.y = (windowHeight - GetRandomValue(150, 300)) - shieldTexture.height;
+        Shields[i].frame = 0; Shields[i].runntingTime = 0; Shields[i].updateTime = 0.0f;
     }
     
     // Start the Web Loop
@@ -368,7 +508,7 @@ int main() {
         }
     #endif
 
-    // Cleanup (This code is rarely reached in web, but good practice)
+    // Cleanup
     UnloadTexture(Dino);
     // ... unload others
     CloseWindow();
