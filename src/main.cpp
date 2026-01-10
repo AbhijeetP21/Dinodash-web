@@ -340,7 +340,7 @@ int main() {
     melonPickUp = LoadSound("assets/Sounds/pickupCoin.wav");
     shieldpickup = LoadSound("assets/Sounds/pickupCoin.wav");
     kill = LoadSound("assets/Sounds/hitHurt.wav");
-    PixelKing = LoadMusicStream("assets/Sounds/Pixel Kings.wav");
+    PixelKing = LoadMusicStream("assets/Sounds/Pixel Kings.mp3");
     PlayMusicStream(PixelKing);
 
     // Initialize Animation Data (Same logic as your original main)
