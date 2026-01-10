@@ -320,27 +320,27 @@ int main() {
 
     // Load ALL Textures and Sounds here
     // NOTE: Paths must match where you put them in the assets folder!
-    mountain = LoadTexture("assets/textures/mountain.png");
-    clouds = LoadTexture("assets/textures/cloud.png");
-    distantMountain = LoadTexture("assets/textures/distant_mountain.png");
-    birds = LoadTexture("assets/textures/birds.png");
-    treesBack = LoadTexture("assets/textures/treesBack.png");
-    treesFront = LoadTexture("assets/textures/treesFront.png");
-    dayBackground = LoadTexture("assets/textures/day.png");
-    nightBackground = LoadTexture("assets/textures/starrynight.png");
-    moonTexture = LoadTexture("assets/textures/moon.png");
-    sunTexture = LoadTexture("assets/textures/sun.png");
-    Dino = LoadTexture("assets/textures/dino.png");
-    Laeva = LoadTexture("assets/textures/LAEVA.png");
-    melon = LoadTexture("assets/textures/Yellow Watermelon2.png");
-    shieldTexture = LoadTexture("assets/textures/shield.png");
+    mountain = LoadTexture("resources/assets/textures/mountain.png");
+    clouds = LoadTexture("resources/assets/textures/cloud.png");
+    distantMountain = LoadTexture("resources/assets/textures/distant_mountain.png");
+    birds = LoadTexture("resources/assets/textures/birds.png");
+    treesBack = LoadTexture("resources/assets/textures/treesBack.png");
+    treesFront = LoadTexture("resources/assets/textures/treesFront.png");
+    dayBackground = LoadTexture("resources/assets/textures/day.png");
+    nightBackground = LoadTexture("resources/assets/textures/starrynight.png");
+    moonTexture = LoadTexture("resources/assets/textures/moon.png");
+    sunTexture = LoadTexture("resources/assets/textures/sun.png");
+    Dino = LoadTexture("resources/assets/textures/dino.png");
+    Laeva = LoadTexture("resources/assets/textures/LAEVA.png");
+    melon = LoadTexture("resources/assets/textures/Yellow Watermelon2.png");
+    shieldTexture = LoadTexture("resources/assets/textures/shield.png");
 
-    Jump = LoadSound("assets/Sounds/jump.wav");
-    duckSound = LoadSound("assets/Sounds/jump.wav");
-    melonPickUp = LoadSound("assets/Sounds/pickupCoin.wav");
-    shieldpickup = LoadSound("assets/Sounds/pickupCoin.wav");
-    kill = LoadSound("assets/Sounds/hitHurt.wav");
-    PixelKing = LoadMusicStream("assets/Sounds/Pixel Kings.mp3");
+    Jump = LoadSound("resources/assets/Sounds/jump.wav");
+    duckSound = LoadSound("resources/assets/Sounds/jump.wav");
+    melonPickUp = LoadSound("resources/assets/Sounds/pickupCoin.wav");
+    shieldpickup = LoadSound("resources/assets/Sounds/pickupCoin.wav");
+    kill = LoadSound("resources/assets/Sounds/hitHurt.wav");
+    PixelKing = LoadMusicStream("resources/assets/Sounds/Pixel Kings.mp3");
     PlayMusicStream(PixelKing);
 
     // Initialize Animation Data (Same logic as your original main)
