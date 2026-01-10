@@ -136,7 +136,7 @@ void ResetGame() {
     treesFrontSpeed = 100;
     treesBackSpeed = 70;
     
-    // Reset Laevas
+    // FIX 3: Restored spacing to 10000 (was 1000) so axes don't bunch up
     int LaevaDist = 100;
     for (int i = 0; i < NumOfLaevas; i++) {
         Laevas[i].rec.x = 0.0;
@@ -148,7 +148,7 @@ void ResetGame() {
         Laevas[i].frame = 0.0;
         Laevas[i].runntingTime = 0.0;
         Laevas[i].updateTime = 0.2;
-        LaevaDist += 1000;
+        LaevaDist += 10000; 
     }
 
     // Reset Melons
@@ -182,6 +182,8 @@ void UpdateDrawFrame() {
     } 
     else if (LaevaCollisions) {
         if (IsKeyPressed(KEY_ENTER)) ResetGame();
+        // Stop music on death if you want, or keep playing
+        StopMusicStream(PixelKing);
     } 
     else {
         // Game Playing Logic
@@ -251,7 +253,8 @@ void UpdateDrawFrame() {
         // Laevas Movement
         for (int i = 0; i < NumOfLaevas; i++) {
             if (Laevas[i].pos.x <= -Laevas[i].rec.width) {
-                 Laevas[i].pos.x = windowWidth + GetRandomValue(100, 500);
+                 // FIX 3: Restored original random stagger logic
+                 Laevas[i].pos.x = windowWidth + i*GetRandomValue(100,500);
             } else {
                 Laevas[i].pos.x -= ObjectSpeed * dt;
             }
@@ -345,14 +348,18 @@ void UpdateDrawFrame() {
 
     if (Menu) {
         DrawText("Welcome to the Story of Glino the Dino!", 100, 100, 40, BLACK);
-        DrawText("It wasn't asteroids that killed the Dinos...", 100, 150, 40, BLACK);
+        DrawText("It wasn't asteriods that killed the Dinos...", 100, 150, 40, BLACK);
         DrawText("It was an axe called Laeva!", 100, 200, 40, RED);
-        DrawText("Help Glino avoid certain DEATH!", 100, 250, 40, BLACK);
+        DrawText("Help Glino avoiding certain DEATH!", 100, 250, 40, BLACK);
         DrawTextureRec(Dino, dinoData.rec, dinoData.pos, WHITE);
         
         DrawText("CONTROLS", 850, 450, 40, RED);
-        DrawText(">>SPACE<< TO JUMP", 800, 500, 20, BLUE);
-        DrawText(">>S<< TO DUCK", 800, 550, 20, BLUE);
+        DrawText(">>SPACE<< TO JUMP OVER AXES", 800, 500, 20, BLUE);
+        DrawText(">>S<< TO DUCK UNDER AXES", 800, 550, 20, BLUE);
+        // FIX 1: Added missing Q and E instructions
+        DrawText(">>Q<< TO TURN MUSIC OFF", 800, 600, 20, BLUE);
+        DrawText(">>E<< TO TURN MUSIC ON", 800, 650, 20, BLUE);
+        
         DrawText("ENTER TO START", 100, 400, 60, RED);
 
         int achievementY = 500;
@@ -361,10 +368,25 @@ void UpdateDrawFrame() {
         if (achievementsUnlocked[2]) { DrawText("Achievement: Survived 5 Minutes!", 400, achievementY, 20, GOLD); achievementY += 30; }
     } 
     else if (LaevaCollisions) {
-        DrawText("Game Over :(", windowWidth/2 - 200, 200, 60, RED);
+        // FIX 2: Restored Game Over screen layout to match screenshot
+        DrawText("Game Over, Dino Died :(", windowWidth/2 - 200, 200, 60, RED);
+        DrawText("ENTER TO RESTART", windowWidth/2 - 200, 300, 60, RED);
+        
         std::string s = "Score: " + std::to_string(pointNum);
         DrawText(s.c_str(), windowWidth/2 - 200, 400, 30, BLUE);
-        DrawText("ENTER TO RESTART", windowWidth/2 - 200, 300, 60, RED);
+
+        // Show controls again on Game Over
+        DrawText("CONTROLS", 850, 450, 40, RED);
+        DrawText(">>SPACE<< TO JUMP OVER AXES", 800, 500, 20, BLUE);
+        DrawText(">>S<< TO DUCK UNDER AXES", 800, 550, 20, BLUE);
+        DrawText(">>Q<< TO TURN MUSIC OFF", 800, 600, 20, BLUE);
+        DrawText(">>E<< TO TURN MUSIC ON", 800, 650, 20, BLUE);
+        
+        // Show achievements on Game Over
+        int achievementY = 500;
+        if (achievementsUnlocked[0]) { DrawText("Achievement: First 50 Points!", 50, achievementY, 20, GOLD); achievementY += 30; }
+        if (achievementsUnlocked[1]) { DrawText("Achievement: Scored 100 Points!", 100, achievementY, 20, GOLD); achievementY += 30; }
+        if (achievementsUnlocked[2]) { DrawText("Achievement: Survived 5 Minutes!", 400, achievementY, 20, GOLD); achievementY += 30; }
     } 
     else {
         // Draw Game Background
@@ -407,8 +429,7 @@ int main() {
     InitWindow(windowWidth, windowHeight, "Dinodash");
     InitAudioDevice();
 
-    // 1. Load Textures (Check F12 Console if these fail!)
-    // If "resources/assets/..." fails, try removing "resources/"
+    // 1. Load Textures
     mountain = LoadTexture("resources/assets/textures/mountain.png");
     clouds = LoadTexture("resources/assets/textures/cloud.png");
     distantMountain = LoadTexture("resources/assets/textures/distant_mountain.png");
@@ -432,14 +453,14 @@ int main() {
     PixelKing = LoadMusicStream("resources/assets/Sounds/Pixel Kings.mp3");
     PlayMusicStream(PixelKing);
 
-    // 2. INITIALIZE ANIMATION DATA (THIS WAS MISSING!)
+    // 2. INITIALIZE ANIMATION DATA
     
     // Mountain
     mountainData.rec = {0, 0, (float)mountain.width, (float)mountain.height};
     mountainData.pos = {0, 0};
     mountainData.frame = 0; mountainData.runntingTime = 0; mountainData.updateTime = 0;
 
-    // Clouds (The loop you missed!)
+    // Clouds
     for (int i = 0; i < numClouds; i++) {
         cloudsData[i].rec = {0, 0, (float)clouds.width, (float)clouds.height};
         cloudsData[i].pos.x = windowWidth + GetRandomValue(200 * i, 400 * i);
@@ -472,15 +493,16 @@ int main() {
     dinoData.updateTime = 0.1f;
 
     // Laevas
+    // FIX 3: Restored spacing to 10000 (was 1000) so axes don't bunch up
     int LaevaDist = 100;
     for (int i = 0; i < NumOfLaevas; i++) {
         Laevas[i].rec = {0, 0, (float)Laeva.width/4, (float)Laeva.height};
         Laevas[i].pos = {(float)windowWidth + LaevaDist, (float)(windowHeight - 100) - Laeva.height};
         Laevas[i].updateTime = 0.2f;
-        LaevaDist += 10000;
+        LaevaDist += 10000; 
     }
 
-    // Melons (The loop you missed!)
+    // Melons
     int MelonDist = 1000;
     for (int i = 0; i < NumOfMelon; i++) {
         Melons[i].rec = {0, 0, (float)melon.width, (float)melon.height};
@@ -490,7 +512,7 @@ int main() {
         MelonDist += 2000;
     }
 
-    // Shields (The loop you missed!)
+    // Shields
     for (int i = 0; i < NumOfShields; i++) {
         Shields[i].rec = {0, 0, (float)shieldTexture.width, (float)shieldTexture.height};
         Shields[i].pos.x = windowWidth + GetRandomValue(2500, 10000);
